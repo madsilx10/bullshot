@@ -1138,12 +1138,17 @@ async function doSpin(session, tag) {
       return;
     }
   }
+  console.log(`${tag} [Spin] SLICES: ${JSON.stringify(wheel.slices)}`);
   // Batas 5 sebagai pengaman; normalnya cuma 1 kali karena canSpin jadi false.
   for (let i = 1; i <= 5; i++) {
     try {
       const res = await api('POST', SPIN_PATH, {}, address, token);
       const prize = res?.prize ? `${res.prize.kind}${res.prize.amount !== undefined ? ' ' + res.prize.amount : ''}` : JSON.stringify(res).slice(0, 150);
-      console.log(`${tag} [Spin ${i}] ${res?.sliceId || '-'} | hadiah: ${prize}`);
+      // Cocokkan sliceId dengan daftar slices dari GET wheel supaya kelihatan reward aslinya.
+      const sl = (Array.isArray(wheel?.slices) ? wheel.slices : []).find(x => x && (x.id === res?.sliceId || x.sliceId === res?.sliceId));
+      const slText = sl ? JSON.stringify(sl) : '-';
+      console.log(`${tag} [Spin ${i}] ${res?.sliceId || '-'} | hadiah: ${prize} | slice: ${slText}`);
+      console.log(`${tag} [Spin ${i}] RAW: ${JSON.stringify(res)}`);
     } catch (e) {
       console.log(`${tag} [Spin ${i}] berhenti: ${deployErrorText(e)}`);
       return;
