@@ -815,6 +815,15 @@ async function doTasks(session, tag, twitterHandle, questMode, twCreds, acctIdx)
       // dengan tweetUrl YANG SAMA (bukan URL acak baru — manual dengan
       // URL yang sama belakangan terbukti berhasil). Kalau retry kedua
       // juga 400, error-nya dilempar ke catch di bawah seperti dulu.
+      // CD 12 detik antar claim: task pertama (mis. habis captcha) langsung claim,
+      // task berikutnya nunggu sisa 12 detik sejak claim sebelumnya.
+      if (session.lastClaimAt) {
+        const sisa = 12000 - (Date.now() - session.lastClaimAt) + 500;
+        if (sisa > 0) {
+          console.log(`${tag} [Quest] CD claim, tunggu ${Math.ceil(sisa / 1000)}s sebelum claim ${quest.title}`);
+          await sleep(sisa);
+        }
+      }
       let claimed;
       try {
         claimed = await apiRetry('POST', '/api/quests/claim', { questId: qid, tweetUrl }, address, token, tag, `${quest.title} claim`);
@@ -827,6 +836,7 @@ async function doTasks(session, tag, twitterHandle, questMode, twCreds, acctIdx)
           throw e;
         }
       }
+      session.lastClaimAt = Date.now();
       console.log(`${tag} [Quest] Claimed: ${quest.title} | +${claimed.reward?.gems || 0} GEMS +${claimed.reward?.xp || 0} XP`);
       break;
     } catch (e) {
