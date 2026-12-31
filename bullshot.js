@@ -787,8 +787,7 @@ async function doTasks(session, tag, twitterHandle, questMode, twCreds, acctIdx)
       if (quest.status === 'available') {
         const started = await apiRetry('POST', '/api/quests/start', { questId: qid }, address, token, tag, `${quest.title} start`);
         const wait = (started.delaySeconds || started.secondsLeft || 10) + 2;
-        console.log(`${tag} [Quest] Started: ${quest.title} | wait ${wait}s`);
-        await sleep(wait * 1000);
+        console.log(`${tag} [Quest] Started: ${quest.title} | wait dilewati (server ${wait}s)`);
       } else {
         // Resume DULU langsung claim tanpa nunggu — itu penyebab 400 di
         // jalan pertama untuk quest tweet (dan kemungkinan quest lain):
@@ -796,8 +795,7 @@ async function doTasks(session, tag, twitterHandle, questMode, twCreds, acctIdx)
         // dengan URL yang sama baru berhasil. Jadi Resume sekarang juga
         // nunggu dulu, sama seperti habis Start.
         const wait = (quest.delaySeconds || quest.secondsLeft || 10) + 2;
-        console.log(`${tag} [Quest] Resume: ${quest.title} (${quest.status}) | wait ${wait}s`);
-        await sleep(wait * 1000);
+        console.log(`${tag} [Quest] Resume: ${quest.title} (${quest.status}) | wait dilewati (server ${wait}s)`);
       }
 
       // Handle verify_tweet quests (butuh tweet URL)
