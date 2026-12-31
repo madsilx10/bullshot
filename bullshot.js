@@ -781,7 +781,7 @@ async function doTasks(session, tag, twitterHandle, questMode, twCreds, acctIdx)
     // tidak pindah ke quest / akun berikutnya sampai user menghentikan
     // skrip (Ctrl+C).
     const unlimited = questMode === 'weekly';
-    for (let attempt = 1; unlimited || attempt <= 1; attempt++) {
+    for (let attempt = 1; ; attempt++) {
     try {
       // Start hanya kalau masih available
       if (quest.status === 'available') {
@@ -844,7 +844,8 @@ async function doTasks(session, tag, twitterHandle, questMode, twCreds, acctIdx)
         console.log(`${tag} [Quest] ${quest.title} gagal (percobaan ${attempt}): ${e.message} | retry quest ini sampai berhasil...`);
         await randomDelay();
       } else {
-        console.log(`${tag} [Quest] ${quest.title} error: ${e.message}`);
+        console.log(`${tag} [Quest] ${quest.title} error (percobaan ${attempt}): ${e.message} | retry sampai berhasil...`);
+        await sleep(12500); quest.status = 'in_progress';
       }
     }
     }
